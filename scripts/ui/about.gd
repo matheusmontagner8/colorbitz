@@ -13,6 +13,8 @@ const NEON_CYAN := Color("#3DE0FF")
 const SECTION_COLOR := Color("#FFE53D")
 const TEXT_COLOR := Color(1, 1, 1, 0.8)
 const LICENSE_COLOR := Color(1, 1, 1, 0.6)
+## Licença do plugin do AdMob (addons/AdmobPlugin, MIT).
+const ADMOB_NOTICE := "Godot AdMob Plugin\nMIT License\n\nCopyright (c) 2025 Cengiz (https://github.com/cengiz-pz) and Godot Engine Community SDK Integrations\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
 const FONT_NOTICE := "Fredoka\nCopyright 2016 The Fredoka Project Authors\n(https://github.com/hafontia/Fredoka-One)\nSIL Open Font License 1.1"
 
 var drag: DragScroll
@@ -34,10 +36,11 @@ func _ready() -> void:
 	_button("Política de privacidade", func(): OS.shell_open(PRIVACY_URL))
 	_button("Código-fonte", func(): OS.shell_open(REPO_URL))
 	_section("Créditos")
-	_text("Feito com Godot Engine (godotengine.org).\nSons e músicas criados pelo próprio jogo.\nFonte Fredoka, de The Fredoka Project Authors.", TEXT_COLOR, 28)
+	_text("Feito com Godot Engine (godotengine.org).\nSons e músicas criados pelo próprio jogo.\nFonte Fredoka, de The Fredoka Project Authors.\nAnúncios: Google AdMob, com o plugin Godot AdMob.", TEXT_COLOR, 28)
 	_section("Licenças")
 	_license(FONT_NOTICE)
 	_license("Godot Engine\n" + Engine.get_license_text())
+	_license(ADMOB_NOTICE)
 	third_party_button = _button("Ver componentes do Godot", _show_third_party)
 
 

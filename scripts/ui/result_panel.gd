@@ -7,6 +7,7 @@ const WordTiles = preload("res://scripts/ui/word_tiles.gd")
 const NearMiss = preload("res://scripts/ui/near_miss.gd")
 const ChestBar = preload("res://scripts/ui/chest_bar.gd")
 const BadgeIcon = preload("res://scripts/ui/badge_icon.gd")
+const AdButton = preload("res://scripts/ui/ad_button.gd")
 
 const WIN_COLOR := Color("#2BFF88")
 const LOSE_COLOR := Color("#FF4FD8")
@@ -15,6 +16,8 @@ const INFO_COLOR := Color("#FFE53D")
 signal next_pressed
 signal retry_pressed
 signal back_pressed
+## Botão do anúncio com recompensa (continuar ou dobrar o prêmio).
+signal ad_pressed
 
 var title: Label
 var stars: StarsView
@@ -29,6 +32,8 @@ var letters: WordTiles
 ## Modo infinito: estrelas no baú e a patente nova (se ganhou uma).
 var chest: ChestBar
 var rank_row: HBoxContainer
+## Anúncio com recompensa: "continuar" na derrota, "dobrar prêmio" na vitória.
+var ad_button: AdButton
 var next_button: Button
 var back_button: Button
 
@@ -60,6 +65,11 @@ func _init() -> void:
 	chest.visible = false
 	box.add_child(chest)
 	add_spacer(16)
+	ad_button = AdButton.new()
+	ad_button.auto_hide = false
+	ad_button.visible = false
+	ad_button.pressed.connect(func(): ad_pressed.emit())
+	box.add_child(ad_button)
 	next_button = add_button("Próxima fase", func(): next_pressed.emit())
 	next_button.theme_type_variation = &"AccentButton"
 	add_button("Tentar de novo", func(): retry_pressed.emit())
@@ -84,6 +94,22 @@ func set_texts(won: bool, score_text: String, power_text: String, info: String, 
 	chest.visible = false
 	rank_row.visible = false
 	letters.visible = false
+	ad_button.visible = false
+
+
+## Oferece o anúncio com recompensa com o texto [param label] ("" esconde).
+func offer_ad(label: String) -> void:
+	ad_button.text = label
+	ad_button.visible = label != ""
+
+
+## Troca o texto dos poderes ganhos (ex.: depois de dobrar o prêmio), com um pulo.
+func update_power_text(text: String) -> void:
+	power_label.text = text
+	power_label.visible = text != ""
+	power_label.pivot_offset = power_label.size / 2.0
+	power_label.scale = Vector2.ONE * 1.3
+	power_label.create_tween().tween_property(power_label, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## Modo infinito: anima o baú de [param from] a [param to] estrelas.

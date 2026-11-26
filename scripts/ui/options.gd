@@ -23,6 +23,12 @@ func _ready() -> void:
 	%ResetButton.pressed.connect(_ask_reset)
 	%BackButton.pressed.connect(GameState.go_to_menu)
 	%AboutButton.pressed.connect(GameState.go_to_about)
+	if Ads.consent_required():  # Europa: rever a escolha sobre anúncios personalizados
+		var consent := Button.new()
+		consent.text = tr("Privacidade dos anúncios")
+		consent.custom_minimum_size = %AboutButton.custom_minimum_size
+		consent.pressed.connect(Ads.change_consent)
+		%AboutButton.add_sibling(consent)
 	_refresh()
 
 

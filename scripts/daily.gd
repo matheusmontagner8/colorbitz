@@ -65,6 +65,14 @@ static func level_for(day: int) -> Dictionary:
 
 
 ## Texto de uma recompensa (já traduzido): "+1 Martelo e +1 Troca".
+## Soma prêmios de poderes, ex.: {"hammer": 1} + {"hammer": 1, "swap": 2}.
+static func merge_rewards(a: Dictionary, b: Dictionary) -> Dictionary:
+	var total := a.duplicate()
+	for power in b:
+		total[power] = int(total.get(power, 0)) + int(b[power])
+	return total
+
+
 static func reward_text(reward: Dictionary) -> String:
 	var parts := []
 	if int(reward.get("hammer", 0)) > 0:

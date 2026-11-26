@@ -281,6 +281,27 @@ func use_power(power: String) -> bool:
 	return true
 
 
+# --- Prêmios de anúncio (veja o autoload Ads) ------------------------------------
+
+## Poderes grátis por anúncio que ainda restam hoje.
+func ad_powers_left() -> int:
+	return progress.ad_powers_left(today())
+
+
+## Depois do anúncio: +1 do poder escolhido (dentro do limite do dia) e salva.
+func claim_ad_power(power: String) -> bool:
+	if not progress.claim_ad_power(today(), power):
+		return false
+	save()
+	return true
+
+
+## Depois do anúncio "Dobrar prêmio": soma o prêmio de novo e salva.
+func double_reward(reward: Dictionary) -> void:
+	progress.add_powers(reward)
+	save()
+
+
 func save() -> void:
 	if not save_enabled:
 		return

@@ -41,6 +41,7 @@ Uma fase diária nova, igual para todos, e recompensa por voltar 7 dias seguidos
 • Letras grandes e explicações passo a passo
 • Português e inglês
 • Jogue offline, sem cadastro
+• Anúncios só quando você quiser: assista um para ganhar prêmios
 
 Visual neon, sons e músicas próprios e partidas rápidas: perfeito para alguns minutos ou para uma tarde inteira.
 ```
@@ -74,23 +75,51 @@ A new daily level, the same for everyone, and a reward for coming back 7 days in
 • Big text and step-by-step explanations
 • Portuguese and English
 • Play offline, no sign-up
+• Ads only when you want: watch one to earn prizes
 
 Neon visuals, original sounds and music, and quick rounds: perfect for a few minutes or a whole afternoon.
 ```
 
 ## Respostas para os formulários do Play Console
 
-Valem para a versão atual (sem anúncios). **Quando os anúncios entrarem, a
-segurança dos dados e a classificação mudam** (o AdMob coleta identificador de
-publicidade e dados do aparelho) e o PRIVACY.md precisa ser atualizado antes.
+Valem para a versão com anúncios com recompensa do AdMob (0.6.0 em diante).
+Os dados abaixo são os que o **SDK do AdMob** coleta (guia do Google:
+<https://developers.google.com/admob/android/privacy/play-data-disclosure>);
+o jogo em si não coleta nada. Se o Google mudar o guia, siga o guia.
 
-- **Segurança dos dados**: o app não coleta nem compartilha dados.
-  (O backup do Android é do próprio sistema e o "Relatar problema" só abre o
-  navegador — o app não envia nada.)
-- **Anúncios**: "Não, o app não contém anúncios" (por enquanto).
+- **Anúncios**: "Sim, o app contém anúncios".
+- **ID de publicidade** (*Conteúdo do app → ID de publicidade*): "Sim", finalidade
+  **Publicidade ou marketing**.
+- **Segurança dos dados**:
+  - Coleta ou compartilha dados? **Sim**.
+  - Criptografados em trânsito? **Sim**.
+  - Os usuários podem pedir a exclusão? **Não** (o app não tem conta; os dados
+    do Google são geridos nas ferramentas do Google).
+  - Tipos de dados (todos **coletados e compartilhados**, finalidades
+    **Publicidade ou marketing**, **Análise** e **Prevenção de fraudes, segurança
+    e conformidade**; coleta **obrigatória**, sem tratamento efêmero):
+    - **Local → Local aproximado** (estimado pelo IP)
+    - **Atividade no app → Interações com o app** (exibições e toques nos anúncios)
+    - **Informações e desempenho do app → Registros de falhas** e **Diagnóstico**
+    - **Dispositivo ou outros IDs → Dispositivo ou outros IDs** (ID de publicidade)
+  - O backup do Android é do próprio sistema e o "Relatar problema" só abre o
+    navegador; nenhum dos dois entra no formulário.
 - **Classificação de conteúdo (IARC)**: jogo de quebra-cabeça, sem violência,
   sem conteúdo sexual, sem linguagem imprópria, sem apostas, sem interação entre
-  usuários e sem compras (por enquanto). Deve sair "Livre" / PEGI 3.
+  usuários e sem compras. Na pergunta sobre anúncios, responder que **há anúncios**.
+  Deve sair "Livre" / PEGI 3. Os anúncios estão limitados a conteúdo "G"
+  (todas as idades) no código (`max_ad_content_rating` do plugin).
+
+### No painel do AdMob (antes de publicar)
+
+1. **Privacidade e mensagens → GDPR**: criar a mensagem de consentimento
+   (Europa) para o app Colorbitz e publicar. Sem ela, o formulário de
+   consentimento não aparece para quem está na Europa.
+2. **Apps → Colorbitz → Configurações**: depois que o app estiver na Play,
+   **vincular** à loja (o app foi criado como "não publicado").
+3. **app-ads.txt**: o AdMob pede um site de desenvolvedor com o arquivo
+   `app-ads.txt`. Dá para usar o GitHub Pages do repositório; o mesmo endereço
+   vai no campo "Site" da página da loja.
 - **Público-alvo**: escolher "13 anos ou mais" evita as regras extras de apps
   para crianças (política Famílias), que limitam bastante os anúncios. Incluir
   menores de 13 é possível, mas aí os anúncios precisam ser certificados para famílias.

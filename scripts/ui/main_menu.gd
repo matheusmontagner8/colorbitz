@@ -8,6 +8,7 @@ const Daily = preload("res://scripts/daily.gd")
 const PowerButton = preload("res://scripts/ui/power_button.gd")
 const BadgeIcon = preload("res://scripts/ui/badge_icon.gd")
 const Endless = preload("res://scripts/endless.gd")
+const AdButton = preload("res://scripts/ui/ad_button.gd")
 
 const TITLE := "Colorbitz"
 const NEON_CYAN := Color("#3DE0FF")
@@ -111,6 +112,10 @@ func _build_reward_overlay() -> void:
 	take.custom_minimum_size = Vector2(440, 116)
 	take.pressed.connect(_claim_reward)
 	box.add_child(take)
+	if prize_day:  # 7º dia: dá para dobrar o prêmio com um anúncio
+		var twice := AdButton.new(tr("Pegar em dobro"))
+		twice.pressed.connect(func(): Ads.show_rewarded(_claim_reward.bind(true)))
+		box.add_child(twice)
 
 
 ## Sete casinhas: dias já resgatados no ciclo, o de hoje em destaque e o 7º dourado.
@@ -149,13 +154,16 @@ func _build_streak_row(today_slot: int) -> Control:
 	return row
 
 
-func _claim_reward() -> void:
+func _claim_reward(double := false) -> void:
 	if reward_overlay == null:
 		return
 	var reward: Dictionary = GameState.claim_daily_reward()
 	if not reward.is_empty():
 		Audio.play_sfx("win")
 		GameState.vibrate(60)
+		if double:
+			GameState.double_reward(reward)
+			GameState.show_toast(tr("Prêmio dobrado!"), Daily.reward_text(Daily.merge_rewards(reward, reward)))
 	var t := reward_overlay.create_tween()
 	t.tween_property(reward_overlay, "modulate:a", 0.0, 0.25)
 	t.tween_callback(reward_overlay.queue_free)

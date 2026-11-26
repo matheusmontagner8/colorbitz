@@ -33,6 +33,8 @@ const MARGIN := 16.0
 const POP_TIME := 0.15
 const FALL_TIME := 0.22
 const HINT_DELAY := 6.0
+## Jogadas extras ao continuar depois de perder (anúncio com recompensa, 1x por partida).
+const CONTINUE_MOVES := 5
 ## Tamanhos de grupo que disparam os efeitos de combinação.
 const COMBO_GOOD := 6
 const COMBO_GREAT := 9
@@ -78,6 +80,13 @@ var _swap_first = null  # Vector2i do primeiro bloco da troca, ou null
 var _select_tween: Tween
 ## Tutorial dos poderes (só na primeira vez; null quando não está rodando).
 var _tutorial: Control
+## Já continuou com anúncio nesta partida (só uma vez).
+var _continued := false
+## O que o botão de anúncio da tela de resultado faz: "continue", "double" ou "".
+var _ad_offer := ""
+## Poderes ganhos na última vitória (para "Dobrar prêmio") e o texto mostrado.
+var _won_reward: Dictionary = {}
+var _power_text := ""
 
 
 func _ready() -> void:
@@ -163,6 +172,7 @@ func _build_ui() -> void:
 	_result.next_pressed.connect(func(): GameState.play_level(GameState.current_index + 1))
 	_result.retry_pressed.connect(_restart)
 	_result.back_pressed.connect(_leave)
+	_result.ad_pressed.connect(_on_result_ad)
 	add_child(_result)
 
 
@@ -184,6 +194,8 @@ func _start_level() -> void:
 	_session = LevelLoader.build_session(GameState.current_level())
 	_power = ""
 	_swap_first = null
+	_continued = false
+	_ad_offer = ""
 	_rng.randomize()
 	_hud.reset(_session)
 	_set_boss_look(_is_boss())
@@ -830,11 +842,16 @@ func _finish() -> void:
 	var streak_level: bool = GameState.counts_for_streak()
 	var lost_streak := 0
 	var rewards: Array = []
+	var offer_continue := false
+	_won_reward = {}
 	if won:
 		var gained := GameState.complete_current_level(stars, _session.score)  # salva antes da animação do bônus
 		if gained > 0:
 			power_text = tr("+%d Martelo e +%d Troca!") % [gained, gained]
+			_won_reward = Daily.merge_rewards(_won_reward, Daily.DAILY_WIN_REWARD)
 		rewards = GameState.last_rewards
+		for r in rewards:
+			_won_reward = Daily.merge_rewards(_won_reward, r.reward)
 		var extra := _endless_reward_text(rewards)
 		if extra != "":
 			power_text = extra if power_text == "" else power_text + "\n" + extra
@@ -847,7 +864,11 @@ func _finish() -> void:
 			GameState.update_daily_best(_session.score)  # recorde do dia já com o bônus
 		Audio.play_sfx("win")
 	else:
-		lost_streak = GameState.lose_streak()
+		# Perdeu por falta de jogadas: pode continuar com anúncio. Enquanto a
+		# oferta estiver na tela, a sequência fica "em andamento" (sair zera).
+		offer_continue = not _continued and _session.can_continue() and Ads.is_ready()
+		if not offer_continue:
+			lost_streak = GameState.lose_streak()
 		Audio.play_sfx("lose")
 	var score_text := tr("Pontos: %d") % _session.score
 	if _session.end_bonus > 0:
@@ -861,7 +882,18 @@ func _finish() -> void:
 		info = [tr("Nova letra: %s!") % phrase.replace(" ", "")[revealed - 1], Color("#2BFF88")]
 	if streak_level and info[0] == "":
 		info = _streak_info(won, lost_streak)
+		if offer_continue and GameState.progress.streak > 0:
+			info = [_keep_streak_text(GameState.progress.streak), STREAK_COLOR]
+	_power_text = power_text
 	_result.set_texts(won, score_text, power_text, info[0], info[1])
+	if offer_continue:
+		_ad_offer = "continue"
+		_result.offer_ad(tr("Continuar: +%d jogadas") % CONTINUE_MOVES)
+	elif won and not _won_reward.is_empty() and Ads.is_ready():
+		_ad_offer = "double"
+		_result.offer_ad(tr("Dobrar prêmio"))
+	else:
+		_ad_offer = ""
 	_result.next_button.visible = has_next and GameState.is_unlocked(next)
 	_result.back_button.text = "Menu" if GameState.daily_mode else "Fases"
 	if not won:
@@ -876,6 +908,45 @@ func _finish() -> void:
 			_result.show_rank(tr(rank.name), Color(rank.color))
 	if new_letter:
 		_result.show_letters(phrase, revealed)
+
+
+# --- Anúncio com recompensa ----------------------------------------------------------
+
+func _on_result_ad() -> void:
+	var on_reward := _continue_after_ad if _ad_offer == "continue" else _double_after_ad
+	if _ad_offer != "" and Ads.show_rewarded(on_reward):
+		_result.offer_ad("")  # um anúncio só; se fechar antes do fim, não ganha
+
+
+## Assistiu: +CONTINUE_MOVES jogadas e a partida segue de onde parou.
+func _continue_after_ad() -> void:
+	_continued = true
+	_ad_offer = ""
+	_session.add_moves(CONTINUE_MOVES)
+	_result.visible = false
+	_pause_button.disabled = false
+	_busy = false
+	_update_hud()
+	_fx.combo_text(tr("+%d jogadas!") % CONTINUE_MOVES, MOVES_COLOR, _board_center())
+	Audio.play_sfx("star", 1.2)
+	_hint_timer.start()
+
+
+## Assistiu: ganha de novo os poderes desta vitória.
+func _double_after_ad() -> void:
+	_ad_offer = ""
+	GameState.double_reward(_won_reward)
+	var extra := tr("Prêmio dobrado! %s") % Daily.reward_text(_won_reward)
+	_power_text = extra if _power_text == "" else _power_text + "\n" + extra
+	_result.update_power_text(_power_text)
+	Audio.play_sfx("star", 1.3)
+	GameState.vibrate(40)
+
+
+func _keep_streak_text(streak: int) -> String:
+	if streak == 1:
+		return tr("Continue para não perder\nsua sequência de 1 vitória!")
+	return tr("Continue para não perder sua\nsequência de %d vitórias!") % streak
 
 
 func _is_boss() -> bool:

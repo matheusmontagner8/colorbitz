@@ -8,6 +8,8 @@ const DragScroll = preload("res://scripts/ui/drag_scroll.gd")
 const BadgeIcon = preload("res://scripts/ui/badge_icon.gd")
 const ChestBar = preload("res://scripts/ui/chest_bar.gd")
 const Endless = preload("res://scripts/endless.gd")
+const Daily = preload("res://scripts/daily.gd")
+const AdButton = preload("res://scripts/ui/ad_button.gd")
 
 const BUTTON_SIZE := Vector2(132, 144)
 const LOCK_COLOR := Color(0.3, 0.36, 0.55, 1)
@@ -18,6 +20,10 @@ const GRID_SHADOW_SIZE := 6
 
 ## Rolagem por arrasto da grade (um arrasto não abre fase).
 var drag: DragScroll
+## Saldo de poderes e a linha "poder grátis com anúncio" embaixo dele.
+var _powers_label: Label
+var _ad_hint: Label
+var _ad_buttons: Array[Button] = []
 
 
 func _ready() -> void:
@@ -55,16 +61,65 @@ func _ready() -> void:
 			_add_lock_icon(button, 0.0, 1.0)
 	%StarsLabel.text = tr("Estrelas: %d de %d") % [progress.stars_before(levels.size(), levels), levels.size() * 3]
 	_add_endless_button()
-	var powers := Label.new()
-	powers.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	powers.add_theme_font_size_override("font_size", 26)
-	powers.add_theme_color_override("font_color", Color("#3DE0FF"))
-	powers.text = tr("Martelo: %d   Troca: %d") % [progress.power_count("hammer"), progress.power_count("swap")]
-	%StarsLabel.add_sibling(powers)
+	_powers_label = Label.new()
+	_powers_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_powers_label.add_theme_font_size_override("font_size", 26)
+	_powers_label.add_theme_color_override("font_color", Color("#3DE0FF"))
+	%StarsLabel.add_sibling(_powers_label)
+	_add_ad_powers()
+	_refresh_powers()
 	if last_unlocked:
 		# Rola até a fase mais avançada liberada.
 		await get_tree().process_frame
 		%Scroll.ensure_control_visible(last_unlocked)
+
+
+func _refresh_powers() -> void:
+	_powers_label.text = tr("Martelo: %d   Troca: %d") % [GameState.power_count("hammer"), GameState.power_count("swap")]
+	if _ad_hint == null:
+		return
+	var left: int = GameState.ad_powers_left()
+	if left <= 0:
+		_ad_hint.text = tr("Volte amanhã para mais poderes grátis!")
+	elif Ads.is_ready():
+		_ad_hint.text = tr("Poder grátis com anúncio (%d hoje)") % left
+	else:
+		_ad_hint.text = tr("Anúncio indisponível no momento")
+	for b in _ad_buttons:
+		b.visible = left > 0
+		b.disabled = not Ads.is_ready()
+
+
+## Embaixo do saldo: "+1 Martelo" e "+1 Troca" por anúncio (limite por dia).
+func _add_ad_powers() -> void:
+	if not Ads.enabled():
+		return
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	_ad_hint = _small_label(box, Color(1, 1, 1, 0.7))
+	_ad_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 16)
+	box.add_child(row)
+	for power in ["hammer", "swap"]:
+		var b := AdButton.new(Daily.reward_text({power: 1}))
+		b.auto_hide = false
+		b.custom_minimum_size = Vector2(300, 84)
+		b.pressed.connect(_watch_for_power.bind(power))
+		row.add_child(b)
+		_ad_buttons.append(b)
+	_powers_label.add_sibling(box)
+	Ads.availability_changed.connect(func(_a): _refresh_powers())
+
+
+func _watch_for_power(power: String) -> void:
+	Ads.show_rewarded(func():
+		if GameState.claim_ad_power(power):
+			Audio.play_sfx("star", 1.3)
+			GameState.vibrate(40)
+		_refresh_powers())
+	_refresh_powers()
 
 
 func _open_level(index: int) -> void:

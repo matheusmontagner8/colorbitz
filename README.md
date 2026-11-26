@@ -101,6 +101,11 @@ antes de acabarem as jogadas.
   então o progresso acompanha o jogador num celular novo.
 - **Telas com entalhe**: as telas encolhem para fora do entalhe da câmera e da barra de gestos
   ([`scripts/safe_area.gd`](scripts/safe_area.gd)), com teste simulando um entalhe.
+- **Anúncios com recompensa** (Google AdMob, só quando o jogador escolhe): continuar uma
+  partida perdida com +5 jogadas (uma vez por partida, e a sequência de vitórias não se perde),
+  dobrar o prêmio de uma vitória ou do 7º dia, e até 3 poderes grátis por dia na tela de fases.
+  O autoload [`scripts/ads.gd`](scripts/ads.gd) pede o consentimento (Europa), carrega e mostra
+  o anúncio; versões de teste usam os anúncios de teste do Google e, no PC, o anúncio é simulado.
 - Na derrota, a tela mostra **quanto faltou** ("Faltou: 180 pontos" ou o bloco da cor com o
   número) e uma barra com quanto da meta foi feito; acima de 80% aparece "Quase!".
 - Tocar em um bloco isolado não gasta jogada. Se você ficar parado, o jogo mostra uma dica.
@@ -188,6 +193,8 @@ godot --headless --path . -s tools/generate_audio.gd
 
 Precisa dos modelos de exportação do Godot 4.7.2, de um JDK 17 (o do Android Studio serve)
 e do Android SDK, configurados em *Editor → Configurações do Editor → Exportar → Android*.
+Os dois presets usam o build do Gradle por causa do plugin do AdMob
+([`addons/AdmobPlugin`](addons/AdmobPlugin), MIT); o APK de teste mostra só anúncios de teste.
 
 ```bash
 godot --headless --path . --export-debug Android build/colorbitz-debug.apk
@@ -224,9 +231,10 @@ assets/    tema, fonte e áudio gerado
 data/      fases (levels.json)
 docs/      imagens do README
 scenes/    cenas: menu, seleção de fases, conquistas, opções, sobre e jogo
+addons/    plugin do AdMob (Godot AdMob Plugin v7.0)
 scripts/   lógica pura (board, game_session, progress, level_loader, daily, endless,
            achievements, i18n, intros, safe_area),
-           autoloads GameState e Audio, tela de jogo (game_view) e efeitos (fx)
+           autoloads GameState, Audio e Ads, tela de jogo (game_view) e efeitos (fx)
 scripts/ui telas (menu, fases, conquistas, opções) e componentes da tela de jogo:
            game_hud, power_bar, board_fx, tip_balloon, pause_menu, result_panel,
            power_tutorial
@@ -248,14 +256,18 @@ tools/     teste de fumaça, simulador de dificuldade, geradores de áudio, íco
       progresso, política de privacidade, modo daltônico, ícones do app e "quanto faltou" na derrota
 - [x] **Antes do teste fechado**: cópia de segurança do save, tela Sobre com versão e licenças,
       área segura (entalhe), sequência de vitórias no modo infinito
-- [ ] **Semana 4**: anúncios e publicação na Google Play (teste fechado)
+- [x] **Semana 4 (parte técnica)**: AAB assinado, materiais da loja e anúncios com recompensa
+- [ ] Publicação na Google Play (teste fechado com 12 testadores por 14 dias)
 
 ## Privacidade
 
-O jogo não coleta dados: veja a [política de privacidade](PRIVACY.md).
+O jogo não coleta dados; os anúncios do Google AdMob coletam dados do aparelho, como explicado
+na [política de privacidade](PRIVACY.md).
 
 ## Créditos e licenças
 
 - Código e áudio: licença [MIT](LICENSE).
+- [Godot AdMob Plugin](https://github.com/godot-sdk-integrations/godot-admob): licença MIT
+  ([`addons/AdmobPlugin/LICENSE`](addons/AdmobPlugin/LICENSE)).
 - Fonte [Fredoka](https://github.com/hafontia/Fredoka-One): SIL Open Font License 1.1
   ([`assets/fonts/OFL.txt`](assets/fonts/OFL.txt)).

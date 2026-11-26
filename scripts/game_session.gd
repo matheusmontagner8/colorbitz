@@ -264,6 +264,12 @@ func play_end_bonus(rng: RandomNumberGenerator) -> Array[Vector2i]:
 	return cells
 
 
+## Perdeu só por falta de jogadas (ainda há grupos no tabuleiro): dá para
+## continuar com [method add_moves] (anúncio com recompensa).
+func can_continue() -> bool:
+	return status == Status.LOST and moves_left <= 0 and board.has_moves()
+
+
 ## Jogadas extras (ex.: anúncio recompensado). Reabre a partida se ela
 ## tiver sido perdida só por falta de jogadas.
 func add_moves(n: int) -> void:

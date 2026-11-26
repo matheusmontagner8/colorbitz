@@ -45,6 +45,11 @@ var daily_won_day := -1
 var daily_best_day := -1
 var daily_best_score := 0
 
+## Poderes grátis por anúncio com recompensa: até AD_POWERS_PER_DAY por dia.
+const AD_POWERS_PER_DAY := 3
+var ad_day := -1
+var ad_powers_today := 0
+
 ## Modo infinito: baús de estrelas já abertos e maior patente já premiada
 ## (índice em Endless.RANKS; -1 = nenhuma).
 var chests_opened := 0
@@ -247,6 +252,30 @@ func record_daily_win(day: int, score: int) -> int:
 	return int(Daily.DAILY_WIN_REWARD.hammer)
 
 
+# --- Poderes por anúncio ---------------------------------------------------------
+
+## Quantos poderes grátis por anúncio ainda dá para ganhar hoje.
+## (Relógio voltado para trás não ganha.)
+func ad_powers_left(day: int) -> int:
+	if day > ad_day:
+		return AD_POWERS_PER_DAY
+	if day < ad_day:
+		return 0
+	return maxi(0, AD_POWERS_PER_DAY - ad_powers_today)
+
+
+## Dá +1 do poder escolhido depois do anúncio. Retorna false se acabou o limite.
+func claim_ad_power(day: int, power: String) -> bool:
+	if power not in POWERS or ad_powers_left(day) <= 0:
+		return false
+	if day != ad_day:
+		ad_day = day
+		ad_powers_today = 0
+	ad_powers_today += 1
+	add_powers({power: 1})
+	return true
+
+
 # --- Estatísticas e conquistas -------------------------------------------------
 
 ## Soma contadores; chaves que começam com "best_" guardam o maior valor.
@@ -311,6 +340,7 @@ func to_dict() -> Dictionary:
 			"claim_day": daily_claim_day, "streak": daily_streak, "won_day": daily_won_day,
 			"best_day": daily_best_day, "best_score": daily_best_score,
 		},
+		"ads": {"day": ad_day, "powers": ad_powers_today},
 		"endless": {"chests": chests_opened, "rank": rank_claimed, "streak": streak,
 			"streak_best": streak_best, "streak_pending": streak_pending},
 		"stats": stats.duplicate(),
@@ -354,6 +384,11 @@ func from_dict(data: Dictionary) -> void:
 	daily_won_day = int(daily.get("won_day", -1))
 	daily_best_day = int(daily.get("best_day", -1))
 	daily_best_score = maxi(0, int(daily.get("best_score", 0)))
+	var ads = data.get("ads", {})
+	if typeof(ads) != TYPE_DICTIONARY:
+		ads = {}
+	ad_day = int(ads.get("day", -1))
+	ad_powers_today = clampi(int(ads.get("powers", 0)), 0, AD_POWERS_PER_DAY)
 	stats = {}
 	var saved_stats = data.get("stats", {})
 	if typeof(saved_stats) == TYPE_DICTIONARY:

@@ -548,6 +548,59 @@ func _initialize() -> void:
 	await _save("res://docs/streak_levels.png")
 	print("sequência de vitórias: ok")
 
+	# Anúncio com recompensa (simulado no PC): continuar depois de perder (1x),
+	# dobrar o prêmio e poder grátis na tela de fases (limite do dia).
+	var ads = root.get_node("Ads")
+	ads.instant = true
+	assert(ads.is_ready(), "anúncio simulado pronto")
+	_gs.current_index = 7
+	change_scene_to_file("res://scenes/game.tscn")
+	await _frames(6)
+	game = current_scene
+	game._session.goal = {"type": "score", "target": 99999}
+	game._session.moves_left = 1
+	await _tap_groups(game, 1)
+	await create_timer(1.0).timeout
+	assert(game._result.visible and game._result.ad_button.visible, "oferta de continuar")
+	await _save("res://docs/ad_continue.png")
+	game._result.ad_button.pressed.emit()
+	await _frames(3)
+	assert(not game._result.visible and game._session.moves_left == game.CONTINUE_MOVES, "continuou com +5")
+	await create_timer(0.4).timeout
+	await _save("res://docs/ad_continued.png")
+	game._session.moves_left = 1
+	await _tap_groups(game, 1)
+	await create_timer(1.0).timeout
+	assert(game._result.visible and not game._result.ad_button.visible, "continuar só uma vez por partida")
+	_gs.start_daily()
+	change_scene_to_file("res://scenes/game.tscn")
+	await _frames(6)
+	game = current_scene
+	game._session.goal = {"type": "score", "target": 1}
+	var ad_hammers: int = _gs.power_count("hammer")
+	await _tap_groups(game, 1)
+	await create_timer(5.0).timeout
+	assert(game._result.visible and game._result.ad_button.visible, "oferta de dobrar o prêmio")
+	await _save("res://docs/ad_double.png")
+	game._result.ad_button.pressed.emit()
+	await create_timer(0.5).timeout
+	assert(_gs.power_count("hammer") == ad_hammers + 2, "prêmio da diária dobrado")
+	await _save("res://docs/ad_doubled.png")
+	_gs.daily_mode = false
+	change_scene_to_file("res://scenes/level_select.tscn")
+	await _frames(6)
+	var sel = current_scene
+	assert(sel._ad_buttons.size() == 2 and sel._ad_buttons[0].visible, "poder grátis na tela de fases")
+	await _save("res://docs/ad_levels.png")
+	var swaps_before: int = _gs.power_count("swap")
+	for i in 4:
+		sel._ad_buttons[1].pressed.emit()
+		await _frames(1)
+	assert(_gs.power_count("swap") == swaps_before + 3 and _gs.ad_powers_left() == 0, "limite de 3 por dia")
+	assert(not sel._ad_buttons[0].visible, "acabou: botões somem")
+	ads.instant = false
+	print("anúncios: ok")
+
 	# Sobre: versão, botões e licenças (componentes do Godot só ao pedir).
 	change_scene_to_file("res://scenes/options.tscn")
 	await _frames(6)
