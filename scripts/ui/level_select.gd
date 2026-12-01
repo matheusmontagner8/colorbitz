@@ -23,6 +23,9 @@ var drag: DragScroll
 ## Saldo de poderes e a linha "poder grátis com anúncio" embaixo dele.
 var _powers_label: Label
 var _ad_hint: Label
+## Frase + botões; some inteira quando não há anúncio pronto (ex.: sem rede
+## ou conta do AdMob sem anúncios), para não mostrar botão morto.
+var _ad_box: Control
 var _ad_buttons: Array[Button] = []
 
 
@@ -79,15 +82,13 @@ func _refresh_powers() -> void:
 	if _ad_hint == null:
 		return
 	var left: int = GameState.ad_powers_left()
+	_ad_box.visible = left <= 0 or Ads.is_ready()
 	if left <= 0:
 		_ad_hint.text = tr("Volte amanhã para mais poderes grátis!")
-	elif Ads.is_ready():
-		_ad_hint.text = tr("Poder grátis com anúncio (%d hoje)") % left
 	else:
-		_ad_hint.text = tr("Anúncio indisponível no momento")
+		_ad_hint.text = tr("Poder grátis com anúncio (%d hoje)") % left
 	for b in _ad_buttons:
 		b.visible = left > 0
-		b.disabled = not Ads.is_ready()
 
 
 ## Embaixo do saldo: "+1 Martelo" e "+1 Troca" por anúncio (limite por dia).
@@ -96,6 +97,7 @@ func _add_ad_powers() -> void:
 		return
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
+	_ad_box = box
 	_ad_hint = _small_label(box, Color(1, 1, 1, 0.7))
 	_ad_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var row := HBoxContainer.new()

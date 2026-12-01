@@ -592,6 +592,10 @@ func _initialize() -> void:
 	var sel = current_scene
 	assert(sel._ad_buttons.size() == 2 and sel._ad_buttons[0].visible, "poder grátis na tela de fases")
 	await _save("res://docs/ad_levels.png")
+	ads._set_available(false)
+	assert(not sel._ad_box.visible, "sem anúncio: área de poder grátis some")
+	ads._set_available(true)
+	assert(sel._ad_box.visible, "anúncio carregou: área volta")
 	var swaps_before: int = _gs.power_count("swap")
 	for i in 4:
 		sel._ad_buttons[1].pressed.emit()
