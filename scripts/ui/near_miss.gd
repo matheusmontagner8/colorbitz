@@ -61,6 +61,8 @@ func show_for(shortfall: Dictionary) -> void:
 			var text := Fx.make_label(row, 36, Color.WHITE)
 			if shortfall.get("type", "") == "clear":
 				text.text = tr("estourar 1 bloco") if n == 1 else tr("estourar %d blocos") % n
+			elif shortfall.get("type", "") == "ice":
+				text.text = tr("quebrar 1 gelo") if n == 1 else tr("quebrar %d gelos") % n
 			else:
 				text.text = tr("%d pontos") % n
 		else:

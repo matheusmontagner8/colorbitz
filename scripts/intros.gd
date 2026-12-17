@@ -12,7 +12,7 @@ const Endless = preload("res://scripts/endless.gd")
 ## (cores 0..5 ou Board.BOMB/WILD/STONE/GEM; "ice"/"ice2" = bloco congelado;
 ## "goal" = cores da meta da fase; "hole" = buraco; "chest"/"crown"/"medal"/"flame" =
 ## ícones do modo infinito, ui/badge_icon.gd). Textos em português
-## (traduzidos por data/lang/en.json); "%d" no texto da bomba = tamanho do grupo.
+## (traduzidos por data/lang/en.json); "%d" nos textos de bomba = tamanho do grupo.
 const CARDS := {
 	"goal_score": {"title": "Meta de pontos", "icon": [0, 1, 2],
 		"text": "Toque em grupos de 2 ou mais blocos\nda mesma cor que estejam encostados.\nCada grupo vale pontos: grupos grandes\nvalem muito mais! Alcance a meta antes\nque as jogadas acabem."},
@@ -24,6 +24,10 @@ const CARDS := {
 		"text": "Estoure blocos até sobrar no máximo\na quantidade pedida. Cuidado com\nos blocos que ficam sozinhos:\neles não estouram com um toque."},
 	"goal_drop": {"title": "Joias", "icon": [Board.GEM],
 		"text": "Joias não estouram. Estoure os blocos\nque estão embaixo delas para que caiam.\nQuando uma joia chega à última linha,\nela é coletada."},
+	"goal_ice": {"title": "Quebrar o gelo", "icon": ["ice"],
+		"text": "Há blocos congelados no tabuleiro.\nQuebre a quantidade pedida de gelos:\nestoure grupos encostados neles.\nBombas e o Martelo também quebram."},
+	"goal_bomb": {"title": "Criar bombas", "icon": [Board.BOMB],
+		"text": "Esta fase tem menos cores! Junte e\nestoure grupos de %d blocos ou mais:\ncada um cria uma bomba. Pense antes\nde tocar, para os blocos se juntarem."},
 	"bomb": {"title": "Bomba!", "icon": [Board.BOMB],
 		"text": "Você estourou um grupo grande\n(%d blocos ou mais) e o bloco que você\ntocou virou uma bomba. Toque nela para\nexplodir todos os blocos em volta!"},
 	"wild": {"title": "Coringa", "icon": [Board.WILD],
@@ -43,14 +47,14 @@ const CARDS := {
 	"endless_goals": {"title": "Metas do infinito", "icon": ["chest", "crown", "medal"],
 		"text": "Cada estrela enche o baú: com 30\nestrelas ele abre e dá poderes.\nA cada 10 fases vem uma fase chefe.\nVencer chefes dá patentes: Bronze,\nPrata, Ouro e outras ainda maiores."},
 	"boss": {"title": "Fase chefe!", "icon": ["crown"],
-		"text": "Esta fase é mais difícil que as outras.\nA primeira vitória vale +2 Martelos\ne +2 Trocas, e alguns chefes dão\numa patente nova. Use seus poderes!"},
+		"text": "Esta fase é mais difícil que as outras.\nA primeira vitória vale +1 Martelo\ne +1 Troca, e alguns chefes dão\numa patente nova. Use seus poderes!"},
 	"streak": {"title": "Sequência de vitórias", "icon": ["flame"],
-		"text": "Vença fases novas do infinito uma\natrás da outra para fazer uma sequência.\nA cada 5 vitórias seguidas, ganhe\n+1 Martelo e +1 Troca. Perder, ou sair\nno meio da fase, zera a sequência."},
+		"text": "Vença fases novas do infinito uma\natrás da outra para fazer uma sequência.\nA cada 10 vitórias seguidas, ganhe\n+1 Martelo e +1 Troca. Perder, ou sair\nno meio da fase, zera a sequência."},
 }
 
 ## Ordem em que aparecem quando uma fase traz várias novidades de uma vez.
 const ORDER := ["daily", "endless", "endless_goals", "streak", "boss", "goal_score", "goal_color", "goal_colors", "goal_clear",
-	"goal_drop", "holes", "stone", "wild", "ice", "ice2"]
+	"goal_drop", "goal_ice", "goal_bomb", "holes", "stone", "wild", "ice", "ice2"]
 
 
 static func key(id: String) -> String:

@@ -514,6 +514,28 @@ func _initialize() -> void:
 	await _save("res://docs/menu_rank.png")
 	print("chefe, patente e baú: ok")
 
+	# Metas novas do infinito: gelo (62) e bombas com menos cores (64).
+	for item in [[62, "ice"], [64, "bomb"]]:
+		_gs.current_index = item[0] - 1
+		change_scene_to_file("res://scenes/game.tscn")
+		await _frames(6)
+		game = current_scene
+		assert(game._session.goal_type() == item[1] and game._hud.goal_parts.size() == 1, "meta %s com ícone" % item[1])
+		game._intro_queue.clear()
+		game._intro.open("goal_" + item[1], [], game._session.board.bomb_group_size)
+		await create_timer(0.5).timeout
+		await _save("res://docs/intro_goal_%s.png" % item[1])
+		game._intro.visible = false
+		await create_timer(0.4).timeout
+		await _save("res://docs/goal_%s.png" % item[1])
+		game._session.moves_left = 1
+		await _tap_groups(game, 1)
+		await create_timer(1.5).timeout
+		assert(game._result.visible, "derrota na meta %s" % item[1])
+		await _save("res://docs/lose_%s.png" % item[1])
+	progress.streak = 2  # as derrotas acima não fazem parte do cenário seguinte
+	print("metas de gelo e bomba: ok")
+
 	# Sequência de vitórias: 61 e 70 contaram; jogar a 71 e pausar avisa que sair zera.
 	assert(progress.streak == 2, "61 e chefe contaram na sequência (%d)" % progress.streak)
 	_gs.current_index = 70

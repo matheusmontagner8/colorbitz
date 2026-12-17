@@ -133,6 +133,11 @@ func build_goal_row(session) -> void:
 			_add_goal_part(int(session.goal.get("color", 0)), false)
 		"drop":
 			_add_goal_part(BlockView.GEM, false)
+		"bomb":
+			_add_goal_part(BlockView.BOMB, false)
+		"ice":
+			_add_goal_part(0, false)
+			goal_parts[0].chip.ice = 1
 		"colors":
 			var targets: Dictionary = session.color_targets()
 			for c in targets:
@@ -152,7 +157,7 @@ func _add_goal_part(index: int, with_label: bool) -> void:
 func _update_goal_text(session) -> void:
 	var progress := mini(session.goal_progress(), session.goal_target())
 	match session.goal_type():
-		"color", "drop":
+		"color", "drop", "ice", "bomb":
 			_goal_label.text = tr("Meta: %d / %d") % [progress, session.goal_target()]
 		"colors":
 			_goal_label.text = "Meta:"
@@ -179,6 +184,8 @@ func _update_goal_bar(session) -> void:
 		col = BlockView.color_of(int(session.goal.get("color", 0)))
 	elif session.goal_type() == "drop":
 		col = BlockView.GEM_COLOR
+	elif session.goal_type() == "ice":
+		col = BlockView.ICE_COLOR
 	_goal_fill.bg_color = col
 	_goal_fill.shadow_color = Color(col, 0.45)
 	if _goal_tween:

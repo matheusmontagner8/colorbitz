@@ -13,7 +13,7 @@ const FIRST_LEVEL := 61
 ## Fases até a dificuldade máxima.
 const RAMP_LEVELS := 60
 ## Os tipos se revezam nesta ordem (nunca o mesmo duas vezes seguidas).
-const KINDS := ["score", "color", "drop", "colors", "shape", "clear"]
+const KINDS := ["score", "ice", "color", "bomb", "drop", "colors", "shape", "clear"]
 ## Na campanha, cada fase múltipla de LETTER_EVERY revela uma letra de
 ## "MODO INFINITO" (12 letras: fases 5, 10, ..., 60).
 const LETTER_EVERY := 5
@@ -22,8 +22,8 @@ const LETTER_COUNT := 12
 ## Fase chefe a cada BOSS_EVERY fases (70, 80, ...): desafio mais duro, com
 ## borda dourada, e prêmio na primeira vitória. Os desafios se revezam.
 const BOSS_EVERY := 10
-const BOSS_REWARD := {"hammer": 2, "swap": 2}
-const BOSS_KINDS := ["colors3", "fortress", "treasure"]
+const BOSS_REWARD := {"hammer": 1, "swap": 1}
+const BOSS_KINDS := ["colors3", "arsenal", "fortress", "glacier", "treasure"]
 
 ## Patentes: liberadas ao vencer a fase indicada (todas são chefes).
 ## O nome é a chave de tradução; a cor pinta a medalha.
@@ -37,18 +37,17 @@ const RANKS := [
 ]
 
 ## Baú de estrelas: as estrelas do modo infinito enchem o baú, que abre a
-## cada CHEST_STARS com um prêmio sorteado (às vezes em dobro).
+## cada CHEST_STARS com um prêmio sorteado (às vezes um de cada).
 const CHEST_STARS := 30
 const CHEST_PRIZES := [
-	{"weight": 35, "reward": {"hammer": 1}},
-	{"weight": 35, "reward": {"swap": 1}},
-	{"weight": 22, "reward": {"hammer": 1, "swap": 1}},
-	{"weight": 8, "reward": {"hammer": 2, "swap": 2}},
+	{"weight": 45, "reward": {"hammer": 1}},
+	{"weight": 45, "reward": {"swap": 1}},
+	{"weight": 10, "reward": {"hammer": 1, "swap": 1}},
 ]
 
 ## Sequência de vitórias: vencer fases novas do infinito seguidas, sem perder
 ## nem abandonar no meio. A cada STREAK_STEP vitórias seguidas, um prêmio.
-const STREAK_STEP := 5
+const STREAK_STEP := 10
 const STREAK_REWARD := {"hammer": 1, "swap": 1}
 
 
@@ -128,38 +127,49 @@ static func level_for(level_number: int) -> Dictionary:
 	match kind:
 		"score":
 			level["moves"] = _lerp_i(12, 11, d)
-			level["goal"] = {"type": "score", "target": _round10(lerpf(1000, 1100, d))}
+			level["goal"] = {"type": "score", "target": _round10(lerpf(1080, 1250, d))}
 			_extras(level, rng, d)
+		"ice":
+			var n := _lerp_i(8, 11, d)
+			level["moves"] = _lerp_i(12, 11, d)
+			level["ice"] = n
+			level["ice_hits"] = 1
+			level["goal"] = {"type": "ice", "count": n}
+		"bomb":  # menos cores, para dar para juntar grupos grandes
+			level["colors"] = 4
+			level["moves"] = 11
+			level["goal"] = {"type": "bomb", "count": _lerp_i(2, 3, d)}
 		"color":
-			level["moves"] = _lerp_i(12, 10, d)
-			level["goal"] = {"type": "color", "color": rng.randi_range(0, 5), "count": _lerp_i(7, 8, d)}
+			level["moves"] = _lerp_i(11, 8, d)
+			level["goal"] = {"type": "color", "color": rng.randi_range(0, 5), "count": _lerp_i(8, 9, d)}
 			_extras(level, rng, d)
 		"colors":
 			var a := rng.randi_range(0, 5)
 			var b := (a + rng.randi_range(1, 5)) % 6
-			var n := _lerp_i(5, 6, d)
-			level["moves"] = _lerp_i(13, 12, d)
+			var n := _lerp_i(6, 7, d)
+			level["moves"] = _lerp_i(12, 11, d)
 			level["goal"] = {"type": "colors", "targets": {str(a): n, str(b): n}}
 			_extras(level, rng, d)
 		"clear":
 			level["moves"] = _lerp_i(12, 11, d)
-			level["goal"] = {"type": "clear", "max_left": _lerp_i(30, 28, d)}
+			level["goal"] = {"type": "clear", "max_left": _lerp_i(28, 26, d)}
 			if rng.randf() < 0.5:
 				level["stones"] = rng.randi_range(1, 3)
 		"drop":
 			level["colors"] = 5
-			level["moves"] = _lerp_i(19, 18, d)
-			level["goal"] = {"type": "drop", "count": 2 if d < 0.6 else 3}
+			level["moves"] = _lerp_i(17, 16, d)
+			level["goal"] = {"type": "drop", "count": 2 if d < 0.3 else 3}
 			level["gems"] = level["goal"]["count"]
 		"shape":
 			var shapes: Array = LevelLoader.SHAPES.keys()
 			level["mask"] = shapes[rng.randi_range(0, shapes.size() - 1)]
-			level["moves"] = _lerp_i(13, 11, d)
-			level["goal"] = {"type": "score", "target": _round10(lerpf(850, 950, d))}
+			level["moves"] = _lerp_i(12, 11, d)
+			level["goal"] = {"type": "score", "target": _round10(lerpf(900, 980, d))}
 	return level
 
 
-## Fase chefe: três desafios que se revezam (fase 70 = fortaleza, 80 = tesouro, 90 = três cores...).
+## Fase chefe: cinco desafios que se revezam (70 = fortaleza, 80 = geleira,
+## 90 = tesouro, 100 = três cores, 110 = arsenal...).
 static func _boss(level: Dictionary, level_number: int, rng: RandomNumberGenerator, d: float) -> void:
 	level["boss"] = true
 	match _boss_kind(level_number):
@@ -169,6 +179,17 @@ static func _boss(level: Dictionary, level_number: int, rng: RandomNumberGenerat
 			var n := 6
 			level["moves"] = _lerp_i(14, 13, d)
 			level["goal"] = {"type": "colors", "targets": {str(colors[0]): n, str(colors[1]): n, str(colors[2]): n}}
+		"arsenal":  # bombas com pedras no caminho
+			level["colors"] = 4
+			level["moves"] = _lerp_i(14, 13, d)
+			level["goal"] = {"type": "bomb", "count": 3}
+			level["stones"] = 2
+			level["wilds"] = 2
+		"glacier":  # muito gelo, parte do tabuleiro presa
+			level["moves"] = _lerp_i(15, 14, d)
+			level["ice"] = _lerp_i(5, 6, d)
+			level["ice_hits"] = 2
+			level["goal"] = {"type": "ice", "count": level["ice"]}
 		"fortress":  # pontos com pedras e gelo
 			level["moves"] = _lerp_i(13, 12, d)
 			level["goal"] = {"type": "score", "target": _round10(lerpf(950, 1000, d))}
@@ -177,7 +198,7 @@ static func _boss(level: Dictionary, level_number: int, rng: RandomNumberGenerat
 			level["ice_hits"] = 2 if d >= 0.5 else 1
 		"treasure":  # três joias, com pedras no caminho
 			level["colors"] = 5
-			level["moves"] = _lerp_i(20, 19, d)
+			level["moves"] = _lerp_i(19, 17, d)
 			level["goal"] = {"type": "drop", "count": 3}
 			level["gems"] = 3
 			level["stones"] = 2
@@ -187,19 +208,23 @@ static func _boss_kind(level_number: int) -> String:
 	return BOSS_KINDS[posmod(level_number / BOSS_EVERY, BOSS_KINDS.size())]
 
 
-## Tipo da fase comum. Se a fase logo depois de um chefe teria a mesma meta
-## do chefe, ela troca de tipo com a fase seguinte (sem repetir desafios).
+## Tipo da fase comum. Se a fase logo antes ou depois de um chefe teria a mesma
+## meta do chefe, ela troca de tipo com a vizinha (sem repetir desafios).
 static func _kind(level_number: int) -> String:
 	var i := posmod(level_number - FIRST_LEVEL, KINDS.size())
 	if is_boss(level_number - 1) and KINDS[i] == _boss_goal(level_number - 1):
 		i += 1
 	elif is_boss(level_number - 2) and KINDS[posmod(i - 1, KINDS.size())] == _boss_goal(level_number - 2):
 		i -= 1
+	elif is_boss(level_number + 1) and KINDS[i] == _boss_goal(level_number + 1):
+		i -= 1
+	elif is_boss(level_number + 2) and KINDS[posmod(i + 1, KINDS.size())] == _boss_goal(level_number + 2):
+		i += 1
 	return KINDS[posmod(i, KINDS.size())]
 
 
 static func _boss_goal(level_number: int) -> String:
-	return {"colors3": "colors", "fortress": "score", "treasure": "drop"}[_boss_kind(level_number)]
+	return {"colors3": "colors", "arsenal": "bomb", "fortress": "score", "glacier": "ice", "treasure": "drop"}[_boss_kind(level_number)]
 
 
 ## Embaralha com o rng da fase (mesmo resultado para o mesmo número).

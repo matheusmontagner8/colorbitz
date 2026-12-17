@@ -27,14 +27,16 @@ func test_bosses_every_10_levels() -> void:
 	assert_eq(Endless.next_boss(61), 70)
 	assert_eq(Endless.next_boss(70), 70, "a própria fase, se for chefe")
 	assert_eq(Endless.next_boss(71), 80)
-	for n in [70, 80, 90]:
+	for n in [70, 80, 90, 100, 110]:
 		var level := Endless.level_for(n)
 		assert_true(level.get("boss", false), "fase %d é chefe" % n)
 		assert_true(LevelLoader.build_session(level).board.has_moves(), "chefe %d jogável" % n)
 	assert_false(Endless.level_for(71).has("boss"))
-	var three: Dictionary = Endless.level_for(90).goal
+	var three: Dictionary = Endless.level_for(100).goal
 	assert_eq(three.type, "colors")
 	assert_eq(three.targets.size(), 3, "chefe de três cores")
+	var goals := [70, 80, 90, 100, 110].map(func(n): return Endless.level_for(n).goal.type)
+	assert_eq(goals, ["score", "ice", "drop", "colors", "bomb"], "cinco chefes diferentes")
 
 
 func test_ranks() -> void:
@@ -64,8 +66,7 @@ func test_boss_and_rank_rewards() -> void:
 		p.record_result(n, 1)
 	for n in range(61, 70):
 		p.record_result(n, 1)
-		var expected := ["streak"] if n == 65 else []  # 5 vitórias seguidas
-		assert_eq(_kinds(p.claim_endless_rewards(n, true, CAMPAIGN)), expected, "fase comum (%d)" % n)
+		assert_eq(_kinds(p.claim_endless_rewards(n, true, CAMPAIGN)), [], "fase comum (%d)" % n)
 	var hammers := p.power_count("hammer")
 	p.record_result(70, 2)
 	var rewards := p.claim_endless_rewards(70, true, CAMPAIGN)
@@ -112,27 +113,28 @@ func test_chest_opens_every_30_endless_stars() -> void:
 
 func test_win_streak() -> void:
 	var p := Progress.new()
-	for n in range(61, 65):
+	for n in range(61, 70):
 		p.record_result(n, 1)
 		p.claim_endless_rewards(n, true, CAMPAIGN)
-	assert_eq(p.streak, 4)
+	assert_eq(p.streak, 9)
 	p.streak_pending = true
 	p.claim_endless_rewards(61, false, CAMPAIGN)  # repetir fase vencida
-	assert_eq(p.streak, 4, "repetir fase já vencida não conta")
+	assert_eq(p.streak, 9, "repetir fase já vencida não conta")
 	assert_false(p.streak_pending, "vitória encerra a tentativa")
 	var hammers := p.power_count("hammer")
-	p.record_result(65, 1)
-	var rewards := p.claim_endless_rewards(65, true, CAMPAIGN)
+	p.record_result(71, 1)  # 71 e não 70: sem os prêmios do chefe
+	p.rank_claimed = 0
+	var rewards := p.claim_endless_rewards(71, true, CAMPAIGN)
 	assert_eq(_kinds(rewards), ["streak"])
-	assert_eq(int(rewards[0].count), 5)
+	assert_eq(int(rewards[0].count), Endless.STREAK_STEP)
 	assert_eq(p.power_count("hammer"), hammers + int(Endless.STREAK_REWARD.hammer))
-	assert_eq(p.break_streak(), 5, "derrota devolve a sequência perdida")
+	assert_eq(p.break_streak(), 10, "derrota devolve a sequência perdida")
 	assert_eq(p.streak, 0)
-	assert_eq(p.streak_best, 5, "recorde fica")
+	assert_eq(p.streak_best, 10, "recorde fica")
 	p.streak = 3
 	p.streak_pending = true
 	var q := Progress.new()
 	q.from_dict(JSON.parse_string(JSON.stringify(p.to_dict())))
-	assert_eq([q.streak, q.streak_best, q.streak_pending], [3, 5, true], "salvo")
+	assert_eq([q.streak, q.streak_best, q.streak_pending], [3, 10, true], "salvo")
 	var fresh = q.reset_keeping_settings()
 	assert_eq([fresh.streak, fresh.streak_best, fresh.streak_pending], [0, 0, false])

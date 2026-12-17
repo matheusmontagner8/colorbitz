@@ -263,3 +263,29 @@ func test_shortfall_gems_and_clear() -> void:
 	var c := _session(["112", "334"], 5, {"type": "clear", "max_left": 2})
 	c.tap(0, 0)
 	assert_eq(c.shortfall().parts, [{"icon": GameSession.NO_ICON, "missing": 2}], "4 blocos, pode sobrar 2")
+
+
+func test_ice_goal_counts_freed_blocks() -> void:
+	var s := _session(["112", "332", "445"], 10, {"type": "ice", "count": 2})
+	s.board.set_ice(2, 0, 1)
+	s.board.set_ice(0, 1, 2)
+	s.setup(s.board, 10, s.goal)
+	assert_eq([s.goal_progress(), s.goal_target()], [0, 2])
+	s.tap(0, 0)  # encosta nos dois: solta o fino e só racha o grosso
+	assert_eq(s.goal_progress(), 1, "gelo grosso só conta quando solta o bloco")
+	assert_eq(s.status, GameSession.Status.PLAYING)
+	assert_eq(s.shortfall().parts, [{"icon": GameSession.NO_ICON, "missing": 1}])
+	s.use_hammer(0, 1)
+	assert_eq(s.status, GameSession.Status.WON, "Martelo também quebra gelo")
+
+
+func test_bomb_goal_counts_created_bombs() -> void:
+	var s := _session(["1122", "1122", "3333"], 10, {"type": "bomb", "count": 2})
+	s.board.bomb_group_size = 4
+	s.tap(0, 2)
+	assert_eq(s.goal_progress(), 1)
+	assert_eq(s.shortfall().parts, [{"icon": Board.BOMB, "missing": 1}])
+	s.tap(3, 0)
+	s.tap(3, 1)
+	assert_eq(s.goal_progress(), 2)
+	assert_eq(s.status, GameSession.Status.WON)

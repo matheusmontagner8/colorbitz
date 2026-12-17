@@ -70,23 +70,25 @@ antes de acabarem as jogadas.
 - **Modo infinito**: cada fase múltipla de 5 (5, 10, ..., 60) revela uma letra de
   "MODO INFINITO" (12 letras; "INFINITE MODE" em inglês), mostrada na tela de fases e no
   resultado. Com a palavra completa (fase 60), as fases continuam sem fim a partir da 61, geradas por
-  [`scripts/endless.gd`](scripts/endless.gd). Os tipos de meta se revezam (pontos, cor, joias,
-  duas cores, formato, limpar) com especiais sorteados; a dificuldade sobe até a fase 121 e
-  para num teto justo (~30–70% de vitória no simulador). As estrelas contam para os poderes.
+  [`scripts/endless.gd`](scripts/endless.gd). Os tipos de meta se revezam (pontos, quebrar
+  gelos, cor, criar bombas com menos cores, joias, duas cores, formato, limpar) com especiais
+  sorteados; a dificuldade começa perto da do fim da campanha (~35–65% de vitória no simulador,
+  sem poderes), sobe até a fase 121 e para num teto (a maioria entre ~20 e 40%).
   Metas para seguir jogando:
-  - **Fases chefe** a cada 10 (70, 80, 90...), com borda dourada: três cores ao mesmo tempo,
-    "fortaleza" (pontos com pedras e gelo) ou "tesouro" (3 joias). Mais difíceis (~50% de
-    vitória no começo e 24–41% no teto, sem poderes) e a primeira vitória dá +2 de cada poder.
+  - **Fases chefe** a cada 10 (70, 80, 90...), com borda dourada: "fortaleza" (pontos com pedras
+    e gelo), "geleira" (gelo grosso), "tesouro" (3 joias), três cores ao mesmo tempo ou "arsenal"
+    (3 bombas com pedras no caminho). ~18–50% de vitória no simulador, sem poderes; a primeira
+    vitória dá +1 de cada poder.
   - **Patentes** ao vencer os chefes 70, 80, 100, 130, 160 e 200: Bronze, Prata, Ouro,
     Platina, Diamante e Neon, cada uma com prêmio; a atual aparece no menu.
   - **Baú de estrelas**: as estrelas do modo infinito enchem o baú, que abre a cada 30 com um
-    prêmio sorteado (às vezes em dobro). A tela de fases mostra a patente, o próximo chefe e o baú.
-  - **Sequência de vitórias**: vencer fases novas seguidas; a cada 5, +1 de cada poder. Perder,
+    prêmio sorteado (às vezes um de cada poder). A tela de fases mostra a patente, o próximo chefe e o baú.
+  - **Sequência de vitórias**: vencer fases novas seguidas; a cada 10, +1 de cada poder. Perder,
     reiniciar ou sair no meio zera (a pausa avisa antes), e o recorde fica na tela de fases.
 - **Conquistas** (16): por exemplo "criar 25 bombas", "vencer 10 fases sem usar poderes",
   "vencer 7 fases diárias". Cada uma dá poderes e aparece num aviso na hora em que é liberada.
 - **Cartões de apresentação** ([`scripts/intros.gd`](scripts/intros.gd)): na primeira vez que
-  aparece uma meta (pontos, cor, duas cores, limpar, joias), uma peça (bomba, coringa, pedra,
+  aparece uma meta (pontos, cor, duas cores, limpar, joias, gelos, bombas), uma peça (bomba, coringa, pedra,
   gelo, gelo grosso), um tabuleiro com buracos, a fase diária ou o modo infinito, um cartão com
   desenho, letra grande e botão "Entendi!" explica como funciona. O jogo espera o jogador fechar,
   e cada cartão aparece uma vez só.

@@ -653,6 +653,15 @@ func count_blocks() -> int:
 	return total
 
 
+## Blocos ainda congelados (gelo grosso conta uma vez).
+func count_ice() -> int:
+	var total := 0
+	for hits in _ice:
+		if hits > 0:
+			total += 1
+	return total
+
+
 func count_color(color: int) -> int:
 	var total := 0
 	for c in _cells:

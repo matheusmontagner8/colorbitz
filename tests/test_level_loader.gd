@@ -116,14 +116,22 @@ func test_endless_levels() -> void:
 	for n in range(61, 400):
 		var level: Dictionary = Endless.level_for(n)
 		assert_eq(int(level.id), n)
-		assert_true(int(level["moves"]) >= 10, "fase %d com jogadas" % n)
+		assert_true(int(level["moves"]) >= 8, "fase %d com jogadas" % n)
 		kinds[level["goal"]["type"]] = true
 		var s = LevelLoader.build_session(level)
 		assert_true(s.board.has_moves(), "fase %d jogável" % n)
 		assert_true(s.goal_target() > 0, "fase %d com meta" % n)
+		if level.goal.type == "ice":
+			assert_true(s.board.count_ice() >= s.goal_target(), "fase %d com gelo suficiente" % n)
+		if level.goal.type == "bomb":
+			assert_true(int(level.colors) < 6, "fase %d de bombas com menos cores" % n)
 		if n > 61:
 			assert_true(Endless.level_for(n - 1)["goal"] != level["goal"] or Endless.level_for(n - 1).get("mask") != level.get("mask"), "fase %d diferente da anterior" % n)
-	assert_eq(kinds.size(), 5, "usa os tipos de meta (score, color, colors, clear, drop)")
+		if Endless.is_boss(n):
+			for m in [n - 1, n + 1]:
+				var near: Dictionary = Endless.level_for(m)
+				assert_true(near.goal.type != level.goal.type or near.has("mask"), "fase %d não repete a meta do chefe %d" % [m, n])
+	assert_eq(kinds.size(), 7, "usa todos os tipos de meta")
 	assert_eq(Endless.difficulty(61), 0.0)
 	assert_eq(Endless.difficulty(5000), 1.0, "a dificuldade tem teto")
 

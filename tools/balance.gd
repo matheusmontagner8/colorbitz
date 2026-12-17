@@ -1,6 +1,7 @@
 ## Simulador de dificuldade: joga cada fase de data/levels.json várias vezes
 ## com dois jogadores automáticos e mostra a taxa de vitória.
-##   - guloso: toca sempre o maior grupo (da cor-alvo, se a meta for de cor)
+##   - guloso: toca sempre o maior grupo (da cor-alvo, se a meta for de cor; o que
+##     racha mais gelo, na meta de gelo; na de bombas, olha uma jogada à frente)
 ##   - aleatório: toca qualquer grupo válido
 ## Uso: godot --headless --path . -s tools/balance.gd [-- N_PARTIDAS [arquivo.json | daily | endless | bosses]]
 ## Com "daily", simula os modelos da fase diária (scripts/daily.gd) em tabuleiros aleatórios.
@@ -24,8 +25,8 @@ func _initialize() -> void:
 		for n in range(70, 210, Endless.BOSS_EVERY):
 			levels.append(Endless.level_for(n))
 	elif args.size() > 1 and args[1] == "endless":
-		# Começo (61-72) e teto da dificuldade (121-132) do modo infinito.
-		for n in range(61, 73) + range(121, 133):
+		# Começo (61-76) e teto da dificuldade (121-136) do modo infinito.
+		for n in range(61, 77) + range(121, 137):
 			levels.append(Endless.level_for(n))
 	elif args.size() > 1 and args[1] == "daily":
 		for i in Daily.TEMPLATES.size():
@@ -137,6 +138,10 @@ static func _goal_text(goal: Dictionary) -> String:
 			return "sobrar <=%d" % int(goal.max_left)
 		"drop":
 			return "%d joias" % int(goal.count)
+		"ice":
+			return "%d gelos" % int(goal.count)
+		"bomb":
+			return "%d bombas" % int(goal.count)
 	return "?"
 
 
@@ -161,8 +166,12 @@ func _value(p: Vector2i, s, targets: Array) -> float:
 		cells = board.explosion_area(p.x, p.y).cells
 	else:
 		cells = board.find_group(p.x, p.y)
+	if s.goal_type() == "bomb":
+		return _bomb_value(p, board, cells)
 	var points := 0.0
 	var on_target := 0
+	if s.goal_type() == "ice":
+		on_target = _ice_hit(board, p, cells)
 	var group_color: int = board.get_cell(p.x, p.y)
 	for q in cells:
 		var c: int = board.get_cell(q.x, q.y)
@@ -177,6 +186,35 @@ func _value(p: Vector2i, s, targets: Array) -> float:
 	else:
 		points = Board.points_for(cells.size())
 	return on_target * 100000.0 + points
+
+
+## Gelos atingidos pelo toque: congelados na explosão ou encostados no grupo.
+static func _ice_hit(board, p: Vector2i, cells: Array) -> int:
+	var hit := {}
+	for q in cells:
+		if board.is_frozen(q.x, q.y):
+			hit[q] = true
+		if board.get_cell(p.x, p.y) != Board.BOMB:
+			for d in Board.DIRS:
+				if board.is_frozen(q.x + d.x, q.y + d.y):
+					hit[q + d] = true
+	return hit.size()
+
+
+## Meta de bombas: se dá para criar uma, cria (gastando o menor grupo que
+## serve); senão, faz o toque que deixa o maior grupo para a próxima jogada.
+static func _bomb_value(p: Vector2i, board, cells: Array) -> float:
+	if board.get_cell(p.x, p.y) != Board.BOMB and cells.size() >= board.bomb_group_size:
+		return 100000.0 - cells.size()
+	var next := Board.new(board.width, board.height)
+	next.load_rows(board.to_rows())
+	next.collapse_columns = board.collapse_columns
+	next.bomb_group_size = board.bomb_group_size
+	for y in board.height:
+		for x in board.width:
+			next.set_ice(x, y, board.get_ice(x, y))
+	next.tap(p.x, p.y)
+	return next.best_group().size() * 100.0 - cells.size()
 
 
 static func _below_gem(board, q: Vector2i) -> bool:

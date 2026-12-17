@@ -171,7 +171,7 @@
 	"Metas do infinito": "Infinite goals",
 	"Cada estrela enche o baú: com 30\nestrelas ele abre e dá poderes.\nA cada 10 fases vem uma fase chefe.\nVencer chefes dá patentes: Bronze,\nPrata, Ouro e outras ainda maiores.": "Each star fills the chest: at 30 stars\nit opens and gives you powers.\nEvery 10 levels there is a boss level.\nBeating bosses earns ranks: Bronze,\nSilver, Gold and even higher ones.",
 	"Fase chefe!": "Boss level!",
-	"Esta fase é mais difícil que as outras.\nA primeira vitória vale +2 Martelos\ne +2 Trocas, e alguns chefes dão\numa patente nova. Use seus poderes!": "This level is harder than the others.\nYour first win is worth +2 Hammers\nand +2 Swaps, and some bosses give\na new rank. Use your powers!",
+	"Esta fase é mais difícil que as outras.\nA primeira vitória vale +1 Martelo\ne +1 Troca, e alguns chefes dão\numa patente nova. Use seus poderes!": "This level is harder than the others.\nYour first win is worth +1 Hammer\nand +1 Swap, and some bosses give\na new rank. Use your powers!",
 	"Chefe · Fase %d": "Boss · Level %d",
 	"Chefe derrotado! %s": "Boss defeated! %s",
 	"Nova patente: %s! %s": "New rank: %s! %s",
@@ -196,7 +196,7 @@
 	"Sequência: %d": "Streak: %d",
 	"recorde %d": "best %d",
 	"Sequência de vitórias": "Win streak",
-	"Vença fases novas do infinito uma\natrás da outra para fazer uma sequência.\nA cada 5 vitórias seguidas, ganhe\n+1 Martelo e +1 Troca. Perder, ou sair\nno meio da fase, zera a sequência.": "Win new infinite levels one after\nanother to build a streak.\nEvery 5 wins in a row earns\n+1 Hammer and +1 Swap. Losing, or\nleaving mid-level, resets the streak.",
+	"Vença fases novas do infinito uma\natrás da outra para fazer uma sequência.\nA cada 10 vitórias seguidas, ganhe\n+1 Martelo e +1 Troca. Perder, ou sair\nno meio da fase, zera a sequência.": "Win new infinite levels one after\nanother to build a streak.\nEvery 10 wins in a row earns\n+1 Hammer and +1 Swap. Losing, or\nleaving mid-level, resets the streak.",
 	"Progresso recuperado": "Progress recovered",
 	"O save estava estragado; usamos a cópia.": "The save was damaged; we used the backup.",
 	"Sobre": "About",
@@ -219,5 +219,11 @@
 	"Poder grátis com anúncio (%d hoje)": "Free power with an ad (%d left today)",
 	"Pegar em dobro": "Take it doubled",
 	"Prêmio dobrado!": "Prize doubled!",
-	"Privacidade dos anúncios": "Ad privacy"
+	"Privacidade dos anúncios": "Ad privacy",
+	"Quebrar o gelo": "Break the ice",
+	"Há blocos congelados no tabuleiro.\nQuebre a quantidade pedida de gelos:\nestoure grupos encostados neles.\nBombas e o Martelo também quebram.": "Some blocks on the board are frozen.\nBreak the number of ice blocks asked:\npop groups that touch them.\nBombs and the Hammer also break ice.",
+	"Criar bombas": "Make bombs",
+	"Esta fase tem menos cores! Junte e\nestoure grupos de %d blocos ou mais:\ncada um cria uma bomba. Pense antes\nde tocar, para os blocos se juntarem.": "This level has fewer colors! Build and\npop groups of %d blocks or more:\neach one makes a bomb. Think before\nyou tap, so the blocks come together.",
+	"quebrar 1 gelo": "break 1 ice block",
+	"quebrar %d gelos": "break %d ice blocks"
 }

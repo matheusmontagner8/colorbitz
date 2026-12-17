@@ -23,11 +23,16 @@ var moves_left := 0
 ##   {"type": "colors", "targets": {"0": 6, "3": 6}} várias cores ao mesmo tempo
 ##   {"type": "clear", "max_left": int}              sobrar no máximo N blocos
 ##   {"type": "drop", "count": int}                  levar N joias até o fundo
+##   {"type": "ice", "count": int}                   quebrar N gelos (grosso só conta ao soltar o bloco)
+##   {"type": "bomb", "count": int}                  criar N bombas com grupos grandes
 var goal: Dictionary = {}
 var removed_by_color: Dictionary = {}
 var gems_collected := 0
+var bombs_created := 0
 ## Blocos no início da fase (para a meta "clear").
 var initial_blocks := 0
+## Gelos no início da fase (para a meta "ice").
+var initial_ice := 0
 var status: Status = Status.PLAYING
 var star_thresholds: Array = DEFAULT_STAR_THRESHOLDS.duplicate()
 ## Pontos ganhos no bônus de fim de fase (já somados em score).
@@ -48,7 +53,9 @@ func setup(p_board, p_max_moves: int, p_goal: Dictionary) -> void:
 	score = 0
 	removed_by_color = {}
 	gems_collected = 0
+	bombs_created = 0
 	initial_blocks = board.count_blocks()
+	initial_ice = board.count_ice()
 	end_bonus = 0
 	powers_spent = 0
 	stats = {}
@@ -118,6 +125,7 @@ func _apply(result: Dictionary) -> Dictionary:
 	_count("stones", int(result.get("stones", 0)))
 	_count("bombs_exploded", result.get("exploded", []).size())
 	if result.get("bomb") != null:
+		bombs_created += 1
 		_count("bombs_created", 1)
 	if not result.has("power") and result.get("exploded", []).is_empty():
 		stats["best_group"] = maxi(int(stats.get("best_group", 0)), int(result.size))
@@ -149,6 +157,10 @@ func goal_progress() -> int:
 			return initial_blocks - board.count_blocks()
 		"drop":
 			return gems_collected
+		"ice":
+			return initial_ice - board.count_ice()
+		"bomb":
+			return bombs_created
 	return score
 
 
@@ -163,7 +175,7 @@ func goal_target() -> int:
 			return total
 		"clear":
 			return maxi(0, initial_blocks - int(goal.get("max_left", 0)))
-		"drop":
+		"drop", "ice", "bomb":
 			return int(goal.get("count", 0))
 	return int(goal.get("target", 0))
 
@@ -187,7 +199,8 @@ func is_goal_met() -> bool:
 
 ## Quanto faltou para a meta (para a tela de derrota):
 ## {"fraction": 0..1 da meta cumprida, "parts": [{"icon": int, "missing": int}]}.
-## icon é a cor do bloco, Board.GEM para joias, ou NO_ICON (pontos / blocos da meta "clear").
+## icon é a cor do bloco, Board.GEM para joias, Board.BOMB para bombas, ou
+## NO_ICON (pontos / blocos da meta "clear" / gelos).
 func shortfall() -> Dictionary:
 	var parts := []
 	match goal_type():
@@ -200,10 +213,12 @@ func shortfall() -> Dictionary:
 				parts.append({"icon": c, "missing": targets[c] - removed_of(c)})
 		"drop":
 			parts.append({"icon": Board.GEM, "missing": int(goal.get("count", 0)) - gems_collected})
+		"bomb":
+			parts.append({"icon": Board.BOMB, "missing": goal_target() - bombs_created})
 		"clear":
 			parts.append({"icon": NO_ICON, "missing": board.count_blocks() - int(goal.get("max_left", 0))})
-		_:
-			parts.append({"icon": NO_ICON, "missing": goal_target() - score})
+		_:  # pontos e gelos
+			parts.append({"icon": NO_ICON, "missing": goal_target() - goal_progress()})
 	parts = parts.filter(func(part): return part.missing > 0)
 	var fraction := clampf(float(goal_progress()) / maxf(goal_target(), 1.0), 0.0, 1.0)
 	return {"type": goal_type(), "fraction": fraction, "parts": parts}
